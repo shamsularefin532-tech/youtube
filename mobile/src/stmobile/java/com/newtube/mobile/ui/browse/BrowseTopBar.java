@@ -16,6 +16,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 final class BrowseTopBar {
     private final TextView mTitle;
+    private final TextView mPremium;
     private final View mBack;
     private final View mMark;
     private boolean mSubScreen;
@@ -23,6 +24,7 @@ final class BrowseTopBar {
 
     BrowseTopBar(Activity activity, Runnable onBack) {
         mTitle = activity.findViewById(R.id.mobile_title_bar);
+        mPremium = activity.findViewById(R.id.mobile_premium_label);
         mBack = activity.findViewById(R.id.mobile_title_back);
         mMark = activity.findViewById(R.id.mobile_brand_mark);
         syncMark(activity);
@@ -72,6 +74,7 @@ final class BrowseTopBar {
         // MEETUBE(brand name): without the name, the icon sits alone in a round pill.
         boolean named = subScreen || NavTabs.showBrandName(mTitle.getContext());
         mTitle.setVisibility(named ? View.VISIBLE : View.GONE);
+        mPremium.setVisibility(!subScreen && named ? View.VISIBLE : View.GONE);
         float density = mMark.getResources().getDisplayMetrics().density;
         ((View) mMark.getParent()).setPaddingRelative(Math.round((named ? 14 : 11) * density), 0,
                 Math.round((named ? 16 : 11) * density), 0);
