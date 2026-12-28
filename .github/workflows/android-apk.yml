@@ -42,9 +42,11 @@ jobs:
           p = Path('mobile/build.gradle')
           s = p.read_text()
           old = "include 'armeabi-v7a', 'arm64-v8a', 'x86'"
-          if old not in s:
-              raise SystemExit('Expected ABI split line was not found; refusing to change the build')
+          ndk_old = "abiFilters 'armeabi-v7a', 'arm64-v8a'"
+          if old not in s or ndk_old not in s:
+              raise SystemExit('Expected ABI configuration was not found; refusing to change the build')
           s = s.replace(old, "include 'arm64-v8a'")
+          s = s.replace(ndk_old, "abiFilters 'arm64-v8a'", 1)
           s = s.replace('universalApk = true', 'universalApk = false', 1)
           p.write_text(s)
           PY
