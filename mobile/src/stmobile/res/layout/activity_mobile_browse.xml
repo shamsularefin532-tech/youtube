@@ -506,6 +506,17 @@
                     android:textColor="@color/mobile_color_on_surface"
                     android:textSize="15sp" />
 
+                <TextView
+                    android:id="@+id/mobile_premium_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:fontFamily="?attr/appFontMedium"
+                    android:maxLines="1"
+                    android:text="Premium"
+                    android:textColor="@color/mobile_color_on_surface"
+                    android:textSize="11sp" />
+
                 <!-- MEETUBE(issue #301): while the phone has no working connection the pill grows
                      this red label; Home is then Smart Offline's saved batch. -->
                 <TextView
