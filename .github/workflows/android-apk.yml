@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build YouTube APK
 
 on:
   push:
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -35,15 +35,33 @@ jobs:
           distribution: "temurin"
           cache: gradle
 
-      - name: Build installable debug APKs
+      - name: Build installable APK
         run: |
           chmod +x gradlew
           ./gradlew :mobile:assembleStmobileDebug
 
-      - name: Upload APKs
-        uses: actions/upload-artifact@v4
-        with:
-          name: MeeTube-Android-debug-APKs
-          path: mobile/build/outputs/apk/**/*.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Keep only the universal APK
+        id: apk
+        run: |
+          apk="$(find mobile/build/outputs/apk -type f -name '*universal*.apk' -print -quit)"
+          if [ -z "$apk" ]; then
+            echo "::error::Universal APK was not produced"
+            find mobile/build/outputs/apk -type f -name '*.apk' -print
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" dist/YouTube.apk
+          echo "sha256=$(sha256sum dist/YouTube.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          ls -lh dist/YouTube.apk
+
+      - name: Publish one direct-download APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+          SHA256: ${{ steps.apk.outputs.sha256 }}
+        run: |
+          tag="youtube-build-${RUN_NUMBER}"
+          gh release create "$tag" dist/YouTube.apk \
+            --title "YouTube APK #${RUN_NUMBER}" \
+            --notes "Single universal installable APK. SHA-256: ${SHA256}" \
+            --target "$GITHUB_SHA"
