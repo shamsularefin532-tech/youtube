@@ -1,4 +1,4 @@
-name: Build YouTube APK
+name: Build YouTube APK (ARM64)
 
 on:
   push:
@@ -35,17 +35,28 @@ jobs:
           distribution: "temurin"
           cache: gradle
 
-      - name: Build installable APK
+      - name: Build a phone-sized ARM64 APK
         run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('mobile/build.gradle')
+          s = p.read_text()
+          old = "include 'armeabi-v7a', 'arm64-v8a', 'x86'"
+          if old not in s:
+              raise SystemExit('Expected ABI split line was not found; refusing to change the build')
+          s = s.replace(old, "include 'arm64-v8a'")
+          s = s.replace('universalApk = true', 'universalApk = false', 1)
+          p.write_text(s)
+          PY
           chmod +x gradlew
           ./gradlew :mobile:assembleStmobileDebug
 
-      - name: Keep only the universal APK
+      - name: Keep only the ARM64 APK
         id: apk
         run: |
-          apk="$(find mobile/build/outputs/apk -type f -name '*universal*.apk' -print -quit)"
+          apk="$(find mobile/build/outputs/apk -type f -name '*arm64-v8a*.apk' -print -quit)"
           if [ -z "$apk" ]; then
-            echo "::error::Universal APK was not produced"
+            echo "::error::ARM64 APK was not produced"
             find mobile/build/outputs/apk -type f -name '*.apk' -print
             exit 1
           fi
